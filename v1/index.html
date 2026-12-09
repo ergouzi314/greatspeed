@@ -49,7 +49,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em;margin:0}
 .sub{color:var(--muted)}
 .dim{color:var(--faint)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 30px;
-  border-radius:980px;background:var(--pop);color:var(--green);font-size:16px;font-weight:600;transition:background .25s}
+  border-radius:980px;background:var(--pop);color:var(--green);font-size:16px;font-weight:600;transition:background .25s,transform .38s cubic-bezier(.34,1.9,.64,1)}
 .btn:hover{background:var(--pop-2)}
 .link{color:var(--link);font-size:16px;display:inline-flex;align-items:center;gap:2px;padding:10px 4px;min-height:44px}
 .link:hover{text-decoration:underline}
@@ -216,6 +216,9 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
   .foot-cols{grid-template-columns:1fr}
   .agency-row{gap:24px 40px}
 }
+.btn:active{transform:scale(.93)}
+.chip{transition:background .25s,color .25s,transform .38s cubic-bezier(.34,1.9,.64,1)}
+.chip:active{transform:scale(.93)}
 </style>
 </head>
 <body>
@@ -238,7 +241,7 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
     <div class="reveal">
       <p class="brand">GreatSpeed 四大满贯</p>
       <h1>极速致胜<br>唯快不破</h1>
-      <p class="sub">十年专注网球。<em>网球包全网销量领先*，100+ SKU 任你选。</em></p>
+      <p class="sub">十年专注网球。<em>网球包全网销量领先*，<span class="count" data-to="100">100</span>+ SKU 任你选。</em></p>
       <div class="actions">
         <a class="btn" href="#products">选购网球包</a>
         <a class="link" href="#about">了解品牌&nbsp;&rsaquo;</a>
@@ -267,7 +270,7 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
           <p>主力包款配备独立鞋仓或独立鞋袋，鞋子与球拍衣物分开收纳，方便实用，也保护鞋子。</p>
         </div>
         <div>
-          <b>100+ SKU</b>
+          <b><span class="count" data-to="100">100</span>+ SKU</b>
           <p>网球包常年保持 100 多个 SKU，库存深度大、选择多，涵盖儿童到成人、初学到专业几乎所有类型。</p>
         </div>
       </div>
@@ -278,7 +281,7 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
   <section class="products" id="products">
     <div class="wrap">
       <div class="products-head reveal">
-        <h2>精选产品。<span class="dim">先看这 8 款。</span></h2>
+        <h2>精选产品。<span class="dim">先看这 <span class="count" data-to="8">8</span> 款。</span></h2>
         <p class="sub">主力网球包，点开任意一款看卖点与规格。价格为画册标价（元）。</p>
       </div>
       <div class="filters" id="filters" role="group" aria-label="按类型筛选"></div>
@@ -574,6 +577,29 @@ if ('IntersectionObserver' in window){
 } else {
   revealEls.forEach(function(el){ el.classList.add('in'); });
 }
+</script>
+<script>
+(function(){
+  var els = document.querySelectorAll('.count');
+  if(!('IntersectionObserver' in window) || !els.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var el = e.target; io.unobserve(el);
+      var to = parseInt(el.getAttribute('data-to'), 10) || 0;
+      var t0 = null, dur = 1200;
+      function step(t){
+        if(!t0) t0 = t;
+        var p = Math.min((t - t0) / dur, 1);
+        var ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * ease);
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }, {threshold: .4});
+  els.forEach(function(el){ io.observe(el); });
+})();
 </script>
 </body>
 </html>
