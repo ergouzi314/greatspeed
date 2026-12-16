@@ -276,6 +276,44 @@ body.menu-lock{overflow:hidden}
   .search-btn{margin-right:10px}
   .menu-btn{display:inline-flex;flex-direction:column}
 }
+
+/* 菜单层级（苹果式二级菜单） */
+.menu-panel{display:none}
+.menu-panel.active{display:block;animation:menuIn .35s cubic-bezier(.28,.11,.32,1)}
+@keyframes menuIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.menu-list button.mitem{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;
+  font-size:28px;font-weight:700;letter-spacing:-.01em;color:var(--ink);padding:16px 4px;
+  border-bottom:1px solid rgba(0,0,0,.08);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+.menu-layer.open .menu-list button.mitem{opacity:1;transform:none}
+.menu-list button.mitem .chev{font-size:22px;color:var(--faint);font-weight:500}
+.menu-sub-head{display:flex;align-items:center;gap:6px;padding:0 0 10px}
+.menu-back{font-size:16px;color:var(--link);min-height:44px;display:inline-flex;align-items:center;padding:0 8px 0 0}
+.menu-sub-head .mtitle{font-size:17px;font-weight:700}
+.menu-quick{margin-top:34px}
+.menu-quick h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--faint)}
+.menu-quick button{display:block;width:100%;text-align:left;font-size:16px;color:var(--ink);padding:11px 4px}
+.menu-quick button:hover{color:var(--link)}
+
+/* 品类小横滑条（仿苹果全部机型条） */
+.cat-strip{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;margin:34px -24px 0;padding:4px 24px 14px;border-bottom:1px solid var(--line)}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-strip button{flex:none;font-size:15px;color:var(--muted);padding:8px 0;white-space:nowrap}
+.cat-strip button:hover{color:var(--ink)}
+.cat-strip button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--green)}
+
+/* 独立页视图（品类专页 / 为什么选 / 关于 / 联系） */
+#page{background:var(--bg)}
+.page-hero{padding:56px 0 0;text-align:left}
+.page-hero .cat{display:block;font-size:13px;font-weight:600;letter-spacing:.16em;color:var(--link)}
+.page-hero h2{font-size:clamp(36px,6vw,60px);line-height:1.12;margin-top:10px}
+.page-hero .sub{margin:16px 0 0;font-size:clamp(17px,2.4vw,21px);color:var(--muted);line-height:1.55;max-width:640px}
+.page-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:44px 0 110px}
+.page-grid .card{width:100%}
+.page-body section{scroll-margin-top:0}
+@media (max-width:980px){.page-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){.page-grid{grid-template-columns:repeat(2,1fr);gap:14px;padding-bottom:84px}
+  .page-hero{padding-top:36px}.menu-list button.mitem{font-size:26px}}
 </style>
 </head>
 <body>
@@ -298,11 +336,25 @@ body.menu-lock{overflow:hidden}
 
 <div class="menu-layer" id="menuLayer" role="dialog" aria-label="菜单">
   <nav class="menu-list" aria-label="菜单导航">
-    <a href="#products">精选产品</a>
-    <a href="#categories">产品品类</a>
-    <a href="#why">为什么选 GreatSpeed</a>
-    <a href="#about">关于我们</a>
-    <a href="#contact">联系我们</a>
+    <div class="menu-panel active" id="menuLevel1">
+      <button type="button" class="mitem" id="menuProducts">产品<span class="chev">&rsaquo;</span></button>
+      <button type="button" class="mitem" data-page="why">为什么选 GreatSpeed</button>
+      <button type="button" class="mitem" data-page="about">关于我们</button>
+      <button type="button" class="mitem" data-page="contact">联系我们</button>
+    </div>
+    <div class="menu-panel" id="menuLevel2">
+      <div class="menu-sub-head">
+        <button type="button" class="menu-back" id="menuBack">&lsaquo; 返回</button>
+        <span class="mtitle">产品</span>
+      </div>
+      <div id="menuCats"></div>
+      <div class="menu-quick">
+        <h4>快速链接</h4>
+        <button type="button" data-page="why">为什么选 GreatSpeed</button>
+        <button type="button" data-page="about">关于我们</button>
+        <button type="button" data-page="contact">联系我们</button>
+      </div>
+    </div>
   </nav>
 </div>
 
@@ -349,6 +401,7 @@ body.menu-lock{overflow:hidden}
         <h2>全部产品。<span class="dim">从球包到挂饰。</span></h2>
         <p class="sub">点开任意一款看卖点与规格。价格为画册标价（元）。</p>
       </div>
+      <div class="cat-strip" id="catStrip" aria-label="按品类选购"></div>
       <div id="groupList"></div>
     </div>
   </section>
@@ -491,7 +544,7 @@ body.menu-lock{overflow:hidden}
     <div class="detail-buy">
       <div class="detail-price" id="detailPrice"></div>
       <button type="button" class="buy-btn" id="detailBuy">联系购买</button>
-      <p class="note">批发与团购同样欢迎，联系方式见下方「联系我们」。</p>
+      <p class="note">批发与团购同样欢迎，点「联系购买」查看联系方式。</p>
     </div>
   </div>
   <div class="detail-more" id="detailMore">
@@ -506,6 +559,24 @@ body.menu-lock{overflow:hidden}
       </div>
     </div>
   </div>
+</div>
+
+<div id="page" hidden>
+  <div class="detail-bar">
+    <div class="wrap">
+      <button type="button" class="detail-back" id="pageBack">&lsaquo; 返回</button>
+      <span class="dname" id="pageBarName"></span>
+    </div>
+  </div>
+  <div class="wrap" id="pageHead">
+    <div class="page-hero">
+      <span class="cat" id="pageCat"></span>
+      <h2 id="pageTitle"></h2>
+      <p class="sub" id="pageSub"></p>
+    </div>
+    <div class="page-grid" id="pageGrid"></div>
+  </div>
+  <div class="page-body" id="pageBody"></div>
 </div>
 
 <script>
@@ -771,6 +842,24 @@ GROUPS.forEach(function(g){
   sync();
 });
 
+/* 品类小横滑条：小字横滑、无箭头，点品类进专页 */
+(function(){
+  var strip = document.getElementById('catStrip');
+  if (!strip) return;
+  var all = document.createElement('button');
+  all.type = 'button'; all.className = 'on'; all.textContent = '全部产品';
+  all.addEventListener('click', function(){
+    document.getElementById('products').scrollIntoView({behavior: 'smooth'});
+  });
+  strip.appendChild(all);
+  GROUPS.forEach(function(g){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = g[1];
+    b.addEventListener('click', function(){ openCatPage(g[0], true); });
+    strip.appendChild(b);
+  });
+})();
+
 var catList = document.getElementById('catList');
 CATEGORIES.forEach(function(c, i){
   var d = document.createElement(c[3] ? 'a' : 'div');
@@ -780,15 +869,19 @@ CATEGORIES.forEach(function(c, i){
     '<span class="name">' + c[0] + '</span>' +
     (c[2] ? '<span class="badge">主力品类</span>' : '') +
     '<span class="en">' + c[1] + '</span>';
+  if (c[3]) d.addEventListener('click', function(e){ e.preventDefault(); openCatPage(c[3], true); });
   catList.appendChild(d);
 });
 
 /* 产品详情页 */
 var detailEl = document.getElementById('detail');
+var pageEl = document.getElementById('page');
 var homeMain = document.querySelector('main');
 var homeFooter = document.querySelector('footer');
 var homeScroll = 0;
 var detailOpen = false;
+var pageOpen = false;
+var currentView = 'home';
 
 function groupName(g){
   for (var k = 0; k < GROUPS.length; k++) if (GROUPS[k][0] === g) return GROUPS[k][1];
@@ -827,22 +920,94 @@ function fillDetail(i){
   document.title = p.name + '｜GreatSpeed 四大满贯';
 }
 function showDetail(i){
-  if (!detailOpen) homeScroll = window.scrollY;
+  if (currentView === 'home') homeScroll = window.scrollY;
   fillDetail(i);
   homeMain.hidden = true;
   homeFooter.hidden = true;
+  pageEl.hidden = true;
   detailEl.hidden = false;
   detailOpen = true;
+  pageOpen = false;
+  currentView = 'detail';
   window.scrollTo(0, 0);
 }
 function showHome(restore){
   detailEl.hidden = true;
+  pageEl.hidden = true;
   homeMain.hidden = false;
   homeFooter.hidden = false;
   detailOpen = false;
+  pageOpen = false;
+  currentView = 'home';
   document.title = 'GreatSpeed 四大满贯｜极速致胜 唯快不破';
   if (restore) window.scrollTo(0, homeScroll);
 }
+
+/* 独立页：品类专页与为什么选 / 关于 / 联系 */
+var PAGE_SECTIONS = {
+  why:     {name: '为什么选 GreatSpeed', sel: '#why'},
+  about:   {name: '关于我们', sel: '#about'},
+  contact: {name: '联系我们', sel: '#contact'}
+};
+function fillCatPage(key){
+  var g = null;
+  GROUPS.forEach(function(x){ if (x[0] === key) g = x; });
+  if (!g) return false;
+  document.getElementById('pageBarName').textContent = g[1];
+  document.getElementById('pageCat').textContent = '全部产品';
+  document.getElementById('pageTitle').textContent = '选购' + g[1];
+  document.getElementById('pageSub').textContent = g[2];
+  document.getElementById('pageHead').hidden = false;
+  document.getElementById('pageBody').innerHTML = '';
+  var grid = document.getElementById('pageGrid');
+  grid.innerHTML = '';
+  PRODUCTS.forEach(function(prod, i){ if (prod.group === key) grid.appendChild(makeCard(prod, i)); });
+  document.title = '选购' + g[1] + '｜GreatSpeed 四大满贯';
+  return true;
+}
+function fillSectionPage(key){
+  var info = PAGE_SECTIONS[key];
+  if (!info) return false;
+  var src = document.querySelector('main ' + info.sel);
+  if (!src) return false;
+  document.getElementById('pageBarName').textContent = info.name;
+  document.getElementById('pageHead').hidden = true;
+  var body = document.getElementById('pageBody');
+  body.innerHTML = '';
+  var clone = src.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  clone.querySelectorAll('.count').forEach(function(el){ el.textContent = el.getAttribute('data-to'); });
+  body.appendChild(clone);
+  document.title = info.name + '｜GreatSpeed 四大满贯';
+  return true;
+}
+function showPage(key){
+  var ok = (key.indexOf('cat:') === 0) ? fillCatPage(key.slice(4)) : fillSectionPage(key);
+  if (!ok) return false;
+  if (currentView === 'home') homeScroll = window.scrollY;
+  homeMain.hidden = true;
+  homeFooter.hidden = true;
+  detailEl.hidden = true;
+  pageEl.hidden = false;
+  detailOpen = false;
+  pageOpen = true;
+  currentView = 'page';
+  window.scrollTo(0, 0);
+  return true;
+}
+function pageHash(key){
+  return key.indexOf('cat:') === 0 ? '#shop-' + key.slice(4) : '#page-' + key;
+}
+function openPage(key, push){
+  if (!showPage(key)) return;
+  if (push) history.pushState({page: key}, '', pageHash(key));
+}
+function openCatPage(group, push){ openPage('cat:' + group, push); }
+document.getElementById('pageBack').addEventListener('click', function(){
+  if (history.state && history.state.page) history.back();
+  else { showHome(true); history.replaceState(null, '', location.pathname); }
+});
 function openDetail(i, push){
   showDetail(i);
   if (push) history.pushState({detail: i}, '', '#product-' + PRODUCTS[i].sku);
@@ -852,14 +1017,24 @@ document.getElementById('detailBack').addEventListener('click', function(){
   else { showHome(true); history.replaceState(null, '', location.pathname); }
 });
 document.getElementById('detailBuy').addEventListener('click', function(){
-  showHome(false);
-  history.pushState(null, '', '#contact');
-  document.getElementById('contact').scrollIntoView();
+  openPage('contact', true);
 });
 window.addEventListener('popstate', function(e){
   if (e.state && typeof e.state.detail === 'number') showDetail(e.state.detail);
-  else if (detailOpen) showHome(true);
+  else if (e.state && e.state.page) showPage(e.state.page);
+  else if (currentView !== 'home') showHome(true);
 });
+(function(){
+  var h = location.hash || '';
+  var m;
+  if ((m = h.match(/^#shop-([a-z]+)$/))) { if (showPage('cat:' + m[1])) history.replaceState({page: 'cat:' + m[1]}, '', h); }
+  else if ((m = h.match(/^#page-(why|about|contact)$/))) { if (showPage(m[1])) history.replaceState({page: m[1]}, '', h); }
+  else if ((m = h.match(/^#product-(.+)$/))) {
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      if (PRODUCTS[i].sku === m[1]) { showDetail(i); history.replaceState({detail: i}, '', h); break; }
+    }
+  }
+})();
 var detailRail = document.getElementById('detailRail');
 var detailPrev = document.getElementById('detailRailPrev');
 var detailNext = document.getElementById('detailRailNext');
@@ -876,7 +1051,7 @@ detailNext.addEventListener('click', function(){ detailRail.scrollBy({left: deta
 detailRail.addEventListener('scroll', syncDetailRail, {passive: true});
 window.addEventListener('resize', syncDetailRail);
 document.querySelectorAll('header a[href^="#"]').forEach(function(a){
-  a.addEventListener('click', function(){ if (detailOpen) showHome(false); });
+  a.addEventListener('click', function(){ if (currentView !== 'home') showHome(false); });
 });
 
 
@@ -983,18 +1158,30 @@ if ('IntersectionObserver' in window){
 <script>
 (function(){
   var btn=document.getElementById('menuBtn'), layer=document.getElementById('menuLayer');
+  var level1=document.getElementById('menuLevel1'), level2=document.getElementById('menuLevel2');
+  function showLevel(n){
+    level1.classList.toggle('active', n===1);
+    level2.classList.toggle('active', n===2);
+    layer.scrollTop=0;
+  }
   function closeMenu(){ layer.classList.remove('open'); btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','打开菜单'); document.body.classList.remove('menu-lock'); }
-  function openMenu(){ layer.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','关闭菜单'); document.body.classList.add('menu-lock'); }
+  function openMenu(){ showLevel(1); layer.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','关闭菜单'); document.body.classList.add('menu-lock'); }
   btn.addEventListener('click',function(){ layer.classList.contains('open')?closeMenu():openMenu(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
-  layer.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click',function(e){
-      e.preventDefault(); closeMenu();
-      var target=document.querySelector(a.getAttribute('href'));
-      if(!target) return;
-      if(target.offsetParent===null && typeof showHome==='function') showHome(false);
-      setTimeout(function(){ target.scrollIntoView({behavior:'smooth'}); history.pushState(null,'',a.getAttribute('href')); },50);
-    });
+  document.getElementById('menuProducts').addEventListener('click',function(){ showLevel(2); });
+  document.getElementById('menuBack').addEventListener('click',function(){ showLevel(1); });
+  /* 二级菜单品类列表 */
+  var cats=document.getElementById('menuCats');
+  GROUPS.forEach(function(g){
+    var b=document.createElement('button');
+    b.type='button'; b.className='mitem';
+    b.innerHTML=g[1]+'<span class="chev">&rsaquo;</span>';
+    b.addEventListener('click',function(){ closeMenu(); openCatPage(g[0], true); });
+    cats.appendChild(b);
+  });
+  /* 为什么选 / 关于 / 联系：进独立页 */
+  layer.querySelectorAll('[data-page]').forEach(function(b){
+    b.addEventListener('click',function(){ closeMenu(); openPage(b.getAttribute('data-page'), true); });
   });
 })();
 </script>
