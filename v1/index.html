@@ -252,6 +252,30 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
 .search-item .si-meta{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .search-item .si-price{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
 .search-empty{padding:26px 8px;color:var(--muted);font-size:15px}
+
+/* 两条杠菜单（苹果式） */
+.menu-btn{display:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;color:rgba(29,29,31,.82);background:none;border:none;cursor:pointer;padding:0}
+.menu-btn span{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .35s cubic-bezier(.28,.11,.32,1)}
+.menu-btn span+span{margin-top:6px}
+.menu-btn.open span:first-child{transform:translateY(3.8px) rotate(45deg)}
+.menu-btn.open span:last-child{transform:translateY(-3.8px) rotate(-45deg)}
+.menu-layer{position:fixed;inset:0;z-index:55;background:rgba(245,245,247,.94);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;overflow-y:auto}
+.menu-layer.open{opacity:1;visibility:visible}
+.menu-list{max-width:680px;margin:0 auto;padding:96px 32px 48px;display:flex;flex-direction:column}
+.menu-list a{font-size:28px;font-weight:700;letter-spacing:-.01em;color:var(--ink);padding:16px 4px;border-bottom:1px solid rgba(0,0,0,.08);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+.menu-layer.open .menu-list a{opacity:1;transform:none}
+.menu-layer.open .menu-list a:nth-child(1){transition-delay:.05s}
+.menu-layer.open .menu-list a:nth-child(2){transition-delay:.1s}
+.menu-layer.open .menu-list a:nth-child(3){transition-delay:.15s}
+.menu-layer.open .menu-list a:nth-child(4){transition-delay:.2s}
+.menu-layer.open .menu-list a:nth-child(5){transition-delay:.25s}
+body.menu-lock{overflow:hidden}
+@media (max-width:720px){
+  .nav-links a{display:none}
+  .nav-links{gap:2px}
+  .search-btn{margin-right:10px}
+  .menu-btn{display:inline-flex;flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -267,9 +291,20 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
       <button type="button" class="search-btn" id="searchOpen" aria-label="搜索产品">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
       </button>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span></button>
     </nav>
   </div>
 </header>
+
+<div class="menu-layer" id="menuLayer" role="dialog" aria-label="菜单">
+  <nav class="menu-list" aria-label="菜单导航">
+    <a href="#products">精选产品</a>
+    <a href="#categories">产品品类</a>
+    <a href="#why">为什么选 GreatSpeed</a>
+    <a href="#about">关于我们</a>
+    <a href="#contact">联系我们</a>
+  </nav>
+</div>
 
 <div class="search-layer" id="searchLayer" role="dialog" aria-label="搜索产品">
   <div class="search-panel" id="searchPanel">
@@ -318,7 +353,7 @@ footer .footnote{padding-bottom:20px;border-bottom:1px solid var(--line)}
     </div>
   </section>
 
-  <section class="statement" aria-label="品牌卖点">
+  <section class="statement" id="why" aria-label="品牌卖点">
     <div class="wrap">
       <div class="head reveal">
         <p class="eyebrow">为什么选 GreatSpeed</p>
@@ -942,6 +977,25 @@ if ('IntersectionObserver' in window){
     if (e.key === 'Escape' && layer.classList.contains('open')) closeSearch();
   });
   input.addEventListener('input', render);
+})();
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('menuBtn'), layer=document.getElementById('menuLayer');
+  function closeMenu(){ layer.classList.remove('open'); btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','打开菜单'); document.body.classList.remove('menu-lock'); }
+  function openMenu(){ layer.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','关闭菜单'); document.body.classList.add('menu-lock'); }
+  btn.addEventListener('click',function(){ layer.classList.contains('open')?closeMenu():openMenu(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
+  layer.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault(); closeMenu();
+      var target=document.querySelector(a.getAttribute('href'));
+      if(!target) return;
+      if(target.offsetParent===null && typeof showHome==='function') showHome(false);
+      setTimeout(function(){ target.scrollIntoView({behavior:'smooth'}); history.pushState(null,'',a.getAttribute('href')); },50);
+    });
+  });
 })();
 </script>
 </body>
